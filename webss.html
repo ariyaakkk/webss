@@ -1,0 +1,169 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>web ss arr</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .arya-tag {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            color: #cbd5e1;
+            position: absolute;
+            top: 20px;
+            right: 24px;
+        }
+
+        .input-focus:focus {
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f1f5f9 25%, #f8fafc 50%, #f1f5f9 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        #screenshotImage {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Brand Tag -->
+    <div class="arya-tag uppercase">production by arya</div>
+
+    <div class="max-w-xl mx-auto px-6 pt-20 pb-10">
+        <!-- Header -->
+        <header class="mb-10 text-center sm:text-left">
+            <h1 class="text-3xl font-extrabold italic tracking-tighter text-indigo-600 mb-2">web ss arr</h1>
+            <p class="text-slate-400 text-sm font-medium">Screenshot website instan dalam satu klik.</p>
+        </header>
+
+        <!-- Tool Section -->
+        <div class="space-y-4">
+            <div class="space-y-3">
+                <!-- Area Input URL -->
+                <input 
+                    type="text" 
+                    id="urlInput" 
+                    placeholder="Masukkan domain (contoh: google.com)" 
+                    class="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none input-focus transition-all text-slate-700 font-medium"
+                >
+                
+                <!-- Tombol SS Sekarang di Bawah -->
+                <button 
+                    id="captureBtn" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-2xl font-bold text-md transition-all active:scale-[0.98] flex items-center justify-center gap-3 shadow-lg shadow-indigo-100"
+                >
+                    <span id="btnLabel text-lg">AMBIL SCREENSHOT</span>
+                    <svg id="loadingIcon" class="hidden animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Area Hasil -->
+            <div id="resultBox" class="hidden space-y-3 pt-6">
+                <div class="flex justify-between items-center px-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Hasil Tangkapan</span>
+                    <button id="downloadBtn" class="text-indigo-600 text-[10px] font-bold uppercase hover:text-indigo-800 transition-colors">Unduh PNG</button>
+                </div>
+                
+                <div id="imageFrame" class="relative rounded-2xl overflow-hidden border border-slate-100 shadow-2xl shadow-indigo-50/50 bg-slate-50 min-h-[300px]">
+                    <div id="skeleton" class="absolute inset-0 skeleton"></div>
+                    <img id="screenshotImage" class="w-full h-auto opacity-0 relative z-10" alt="Hasil Screenshot">
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-20 text-center">
+            <p class="text-[10px] text-slate-300 font-bold uppercase tracking-widest">&copy; 2024 web ss arr</p>
+        </footer>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const captureBtn = document.getElementById('captureBtn');
+        const btnLabel = document.getElementById('btnLabel');
+        const loadingIcon = document.getElementById('loadingIcon');
+        const resultBox = document.getElementById('resultBox');
+        const screenshotImage = document.getElementById('screenshotImage');
+        const skeleton = document.getElementById('skeleton');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        async function performCapture() {
+            let url = urlInput.value.trim();
+            if (!url) return;
+
+            url = url.replace(/^(https?:\/\/)/, "");
+            
+            captureBtn.disabled = true;
+            if(btnLabel) btnLabel.classList.add('opacity-0');
+            loadingIcon.classList.remove('hidden');
+            resultBox.classList.remove('hidden');
+            screenshotImage.classList.add('opacity-0');
+            skeleton.classList.remove('hidden');
+
+            const targetUrl = `https://s0.wp.com/mshots/v1/https://${url}?w=1280`;
+
+            const imgLoader = new Image();
+            imgLoader.src = targetUrl;
+
+            imgLoader.onload = () => {
+                screenshotImage.src = targetUrl;
+                setTimeout(() => {
+                    skeleton.classList.add('hidden');
+                    screenshotImage.classList.remove('opacity-0');
+                    captureBtn.disabled = false;
+                    if(btnLabel) btnLabel.classList.remove('opacity-0');
+                    loadingIcon.classList.add('hidden');
+                    
+                    // Otomatis scroll ke hasil jika di layar kecil
+                    resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+            };
+
+            imgLoader.onerror = () => {
+                alert("Gagal mengambil gambar. Pastikan domain benar.");
+                captureBtn.disabled = false;
+                if(btnLabel) btnLabel.classList.remove('opacity-0');
+                loadingIcon.classList.add('hidden');
+            };
+        }
+
+        captureBtn.addEventListener('click', performCapture);
+
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performCapture();
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.href = screenshotImage.src;
+            link.download = `web-ss-arr-${Date.now()}.png`;
+            link.click();
+        });
+    </script>
+</body>
+</html>
+
+```
